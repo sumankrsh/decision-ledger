@@ -1,0 +1,108 @@
+# decision-ledger default policy: what each decision record should contain,
+# when a person must review it, and how long records are kept.
+#
+# The article references are this tool's reading of Regulation (EU) 2024/1689
+# (the EU AI Act) and are not legal advice. Copy this file with
+# `decision-ledger policy > policy.yaml`, put it in your ledger folder and edit it.
+
+name: eu-ai-act
+description: Record-keeping, human oversight and log retention for AI-assisted decisions.
+
+# Each requirement is a field that must be present and non-empty.
+# `kind` is the entry kind it applies to: decision, review or outcome.
+# `when` limits a requirement to entries where another field has a given value.
+requirements:
+  - id: DL101
+    kind: decision
+    field: system
+    severity: high
+    article: "Art. 12(1)"
+    why: Logs must identify which AI system produced each recorded event.
+  - id: DL102
+    kind: decision
+    field: input_ref
+    severity: high
+    article: "Art. 12(2)"
+    why: Without a reference to the input, the event cannot be traced back to the case it concerned.
+  - id: DL103
+    kind: decision
+    field: model.name
+    severity: high
+    article: "Art. 12(2)(a)"
+    why: The model identifies which component produced the output.
+  - id: DL104
+    kind: decision
+    field: model.version
+    severity: high
+    article: "Art. 12(2)(a)"
+    why: Version changes are how a substantial modification shows up in the logs.
+  - id: DL105
+    kind: decision
+    field: prompt_version
+    severity: medium
+    article: "Art. 12(2)(a)"
+    why: A prompt change can alter behaviour as much as a model change.
+  - id: DL106
+    kind: decision
+    field: output
+    severity: high
+    article: "Art. 12(1)"
+    why: The output is the event being recorded.
+  - id: DL107
+    kind: decision
+    field: confidence
+    severity: low
+    article: "Art. 12(2)(b)"
+    why: Confidence supports post-market monitoring of how the system performs.
+  - id: DL108
+    kind: decision
+    field: explanation
+    severity: medium
+    article: "Art. 86"
+    why: A person affected by the decision can ask for an explanation of the AI system's role in it.
+  - id: DL201
+    kind: review
+    field: reviewer
+    severity: high
+    article: "Art. 14, Art. 26(2)"
+    why: Human oversight must be assigned to named people, so each review needs to say who reviewed.
+  - id: DL202
+    kind: review
+    field: action
+    severity: medium
+    article: "Art. 14(4)(d)"
+    why: The record must show whether the person accepted, overrode or escalated the output.
+  - id: DL203
+    kind: review
+    field: reason
+    when: {action: override}
+    severity: medium
+    article: "Art. 14(4)(d)"
+    why: An override without a reason cannot be checked later or used to improve the system.
+  - id: DL301
+    kind: outcome
+    field: outcome
+    severity: high
+    article: "Art. 26(5)"
+    why: Deployers monitor operation; the final outcome shows what was actually done.
+
+# Which decisions need a human review before an outcome (DL401).
+# `outputs`: decisions with these outputs always need review.
+# `confidence_below`: decisions with lower confidence need review.
+review:
+  outputs: [decline, refer, reject]
+  confidence_below: 0.8
+  severity: high
+  article: "Art. 14, Art. 26(2)"
+
+# A decision with no outcome this many days after it was made (DL402).
+open_after_days: 30
+
+# Retention. Deployers keep automatically generated logs for at least six
+# months (Art. 26(6)); providers likewise (Art. 19(1)). 183 days covers six
+# months. `max_days` is when payloads must be erased (for example under your
+# data protection storage limits); leave it out to keep records indefinitely.
+# A `systems` map overrides `max_days` for one system.
+retention:
+  min_days: 183
+  article: "Art. 19(1), Art. 26(6)"

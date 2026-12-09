@@ -1,0 +1,5 @@
+{"kind": "decision", "decision_id": "HR-0001", "at": "2026-11-02T09:15:00Z", "system": "cv-screening", "input_ref": "candidate/C-3381", "model": {"name": "cv-ranker", "version": "0.9.2"}, "prompt_version": "screen-v2", "output": "reject", "confidence": 0.71, "explanation": "Required certification not found in the CV."}
+{"kind": "review", "decision_id": "HR-0001", "at": "2026-11-02T14:40:00Z", "reviewer": "recruiter-04", "action": "override", "reason": "Certification listed under a different name; candidate moves to interview."}
+{"kind": "outcome", "decision_id": "HR-0001", "at": "2026-11-03T08:00:00Z", "outcome": "interview"}
+{"kind": "decision", "decision_id": "HR-0002", "at": "2026-11-02T09:16:00Z", "system": "cv-screening", "input_ref": "candidate/C-3382", "model": {"name": "cv-ranker", "version": "0.9.2"}, "output": "reject", "confidence": 0.88}
+{"kind": "outcome", "decision_id": "HR-0002", "at": "2026-11-02T09:20:00Z", "outcome": "rejected"}

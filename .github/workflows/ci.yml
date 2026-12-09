@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Test
+        run: pytest -q
+      - name: The examples run end to end
+        run: |
+          decision-ledger verify examples/loan-triage
+          # The tampered copy must fail verification.
+          if decision-ledger verify examples/tampered; then exit 1; fi
+          # The example has high findings, so check must exit 1.
+          if decision-ledger check examples/loan-triage --as-of 2026-12-01 --html report.html; then exit 1; fi
+          test -s report.html
+          cp -r examples/loan-triage my-ledger
+          decision-ledger purge my-ledger --as-of 2026-12-01
+          decision-ledger verify my-ledger
+          decision-ledger export my-ledger audit-pack --from 2026-07-01 --to 2026-09-30
+          decision-ledger verify audit-pack
